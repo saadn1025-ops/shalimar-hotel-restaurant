@@ -1,0 +1,137 @@
+{
+  "entities": {
+    "RestaurantProfile": {
+      "title": "RestaurantProfile",
+      "description": "Configuration and owner preferences for a Shalimar Hotel workspace.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated owner UID." },
+        "restaurantName": { "type": "string", "description": "Restaurant display name." },
+        "location": { "type": "string", "description": "City and country location." },
+        "ownerName": { "type": "string", "description": "Owner full name." },
+        "phone": { "type": "string", "description": "Contact phone number." },
+        "language": { "type": "string", "enum": ["en", "ur"], "description": "Preferred UI language." },
+        "ownerPin": { "type": "string", "description": "Optional 4-6 digit local dashboard quick-lock PIN." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation (FieldValue.serverTimestamp)." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update (FieldValue.serverTimestamp)." }
+      },
+      "required": ["userId", "restaurantName", "location", "ownerName", "phone", "language", "createdAt", "updatedAt"]
+    },
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "A Pakistani restaurant dish with bilingual names, exact full/half prices, category, and matching photo key.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Workspace owner UID." },
+        "nameEn": { "type": "string", "description": "Dish name in English." },
+        "nameUr": { "type": "string", "description": "Dish name in Urdu." },
+        "category": {
+          "type": "string",
+          "enum": [
+            "CHICKEN_KARAHI",
+            "CHICKEN_HANDI",
+            "CHICKEN_DISHES",
+            "BBQ",
+            "DAAL",
+            "RICE_PULAO",
+            "NAAN_ROTI"
+          ],
+          "description": "Menu category identifier."
+        },
+        "descriptionEn": { "type": "string", "description": "Short English dish description." },
+        "descriptionUr": { "type": "string", "description": "Short Urdu dish description." },
+        "fullPrice": { "type": "integer", "description": "Full serving price in PKR (0 when awaiting owner confirmation)." },
+        "halfPrice": { "type": "integer", "description": "Optional half serving price in PKR." },
+        "priceConfirmed": { "type": "boolean", "description": "Whether price is verified from original menu or confirmed by owner." },
+        "featuredSpecial": { "type": "boolean", "description": "Whether dish appears in Today's Special section." },
+        "available": { "type": "boolean", "description": "Whether dish is currently available to order." },
+        "imageKey": { "type": "string", "description": "Bundled drawable identifier matching this exact dish." },
+        "customImagePath": { "type": "string", "description": "Optional app-local persisted photo path uploaded by owner." },
+        "sortOrder": { "type": "integer", "description": "Display ordering index." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "nameEn", "nameUr", "category", "fullPrice", "priceConfirmed", "featuredSpecial", "available", "imageKey", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer table order submitted via menu or QR scan and tracked through kitchen statuses.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Workspace owner UID." },
+        "orderNumber": { "type": "string", "description": "Short human-readable ticket code (e.g. SH-1042)." },
+        "tableNumber": { "type": "string", "description": "Restaurant table number or Takeaway label." },
+        "customerName": { "type": "string", "description": "Optional guest name." },
+        "notes": { "type": "string", "description": "Optional spice or cooking instructions." },
+        "status": {
+          "type": "string",
+          "enum": ["PENDING", "PREPARING", "READY", "SERVED", "CANCELLED"],
+          "description": "Current preparation status."
+        },
+        "items": { "type": "array", "description": "Bounded list (1..50) of ordered dish line-item maps." },
+        "itemCount": { "type": "integer", "description": "Total quantity of ordered portions." },
+        "totalAmount": { "type": "integer", "description": "Total bill in PKR." },
+        "assignedWaiterName": { "type": "string", "description": "Optional waiter handling this table." },
+        "source": { "type": "string", "enum": ["MENU", "QR_SCAN"], "description": "Whether order came from direct menu or QR code scan." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "orderNumber", "tableNumber", "status", "items", "itemCount", "totalAmount", "source", "createdAt", "updatedAt"]
+    },
+    "Waiter": {
+      "title": "Waiter",
+      "description": "Waiter staff account managed by Owner Malik Nazir.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Workspace owner UID." },
+        "name": { "type": "string", "description": "Waiter full name." },
+        "staffCode": { "type": "string", "description": "Short waiter ID or login code." },
+        "phone": { "type": "string", "description": "Optional phone number." },
+        "shift": { "type": "string", "enum": ["MORNING", "EVENING", "FULL_DAY"], "description": "Assigned restaurant shift." },
+        "active": { "type": "boolean", "description": "Whether waiter account is active." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "name", "staffCode", "shift", "active", "createdAt", "updatedAt"]
+    },
+    "OrderFeedback": {
+      "title": "OrderFeedback",
+      "description": "Customer star rating (1-5) and optional meal comment submitted after an order is Served.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Workspace owner UID." },
+        "orderId": { "type": "string", "description": "Referenced served order document ID." },
+        "orderNumber": { "type": "string", "description": "Human-readable order ticket code." },
+        "tableNumber": { "type": "string", "description": "Restaurant table number." },
+        "customerName": { "type": "string", "description": "Optional guest name." },
+        "rating": { "type": "integer", "description": "Star rating from 1 to 5." },
+        "comment": { "type": "string", "description": "Optional guest feedback comment." },
+        "itemsSummary": { "type": "string", "description": "Short summary of ordered dishes." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." }
+      },
+      "required": ["userId", "orderId", "orderNumber", "tableNumber", "rating", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/RestaurantProfile" },
+      "description": "Restaurant settings and profile scoped to the authenticated user."
+    },
+    "/users/{userId}/menu_items/{itemId}": {
+      "schema": { "$ref": "#/entities/MenuItem" },
+      "description": "Real-time menu items and Today's Special dishes."
+    },
+    "/users/{userId}/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer table orders synced live across Customer, Waiter, and Owner views."
+    },
+    "/users/{userId}/waiters/{waiterId}": {
+      "schema": { "$ref": "#/entities/Waiter" },
+      "description": "Waiter staff roster managed inside the Owner Dashboard."
+    },
+    "/users/{userId}/feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/OrderFeedback" },
+      "description": "Customer meal ratings and comments for served orders."
+    }
+  }
+}

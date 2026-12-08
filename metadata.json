@@ -1,0 +1,6 @@
+{
+  "name": "Shalimar Hotel",
+  "description": "Luxury Pakistani restaurant app for Shalimar Hotel & Family Restaurant, Chakwal (Owner: Malik Nazir) with English/Urdu menu, QR ordering, Owner Dashboard, and Waiter Dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

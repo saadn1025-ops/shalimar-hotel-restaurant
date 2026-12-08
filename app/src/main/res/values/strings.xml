@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">Shalimar Hotel</string>
+    <string name="restaurant_full_name">Shalimar Hotel &amp; Family Restaurant</string>
+    <string name="restaurant_location">Chakwal, Pakistan</string>
+    <string name="restaurant_owner">Owner: Malik Nazir</string>
+    <string name="restaurant_tagline">Delicious Food • Happy Family • Great Taste</string>
+    <string name="restaurant_motto">Good Food is Good Mood</string>
+    <string name="restaurant_phone">+92 333 1234567</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="cd_restaurant_logo">Shalimar Hotel and Family Restaurant logo</string>
+    <string name="cd_hero_banner">Royal Pakistani banquet spread at Shalimar Hotel</string>
+    <string name="cd_original_menu">Original uploaded Shalimar Hotel menu banner</string>
+    <string name="cd_qr_code">Restaurant table menu QR code</string>
+</resources>

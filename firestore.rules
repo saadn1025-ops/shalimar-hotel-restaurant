@@ -1,0 +1,295 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        'email' in request.auth.token &&
+        'email_verified' in request.auth.token &&
+        request.auth.token.email == 'saadali891290@gmail.com' &&
+        request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidCategory(cat) {
+      return cat in [
+        'CHICKEN_KARAHI',
+        'CHICKEN_HANDI',
+        'CHICKEN_DISHES',
+        'BBQ',
+        'DAAL',
+        'RICE_PULAO',
+        'NAAN_ROTI'
+      ];
+    }
+
+    function isValidOrderStatus(status) {
+      return status in ['PENDING', 'PREPARING', 'READY', 'SERVED', 'CANCELLED'];
+    }
+
+    function isValidShift(shift) {
+      return shift in ['MORNING', 'EVENING', 'FULL_DAY'];
+    }
+
+    // --- ENTITY VALIDATION BLUEPRINTS ---
+    function isValidRestaurantProfile(data, userId) {
+      return data.userId == userId &&
+        data.restaurantName is string && data.restaurantName.size() >= 1 && data.restaurantName.size() <= 120 &&
+        data.location is string && data.location.size() >= 1 && data.location.size() <= 120 &&
+        data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 80 &&
+        data.phone is string && data.phone.size() >= 3 && data.phone.size() <= 30 &&
+        data.language in ['en', 'ur'] &&
+        (!('ownerPin' in data) || data.ownerPin == null || (data.ownerPin is string && data.ownerPin.size() <= 10)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMenuItem(data, userId) {
+      return data.userId == userId &&
+        data.nameEn is string && data.nameEn.size() >= 1 && data.nameEn.size() <= 100 &&
+        data.nameUr is string && data.nameUr.size() >= 1 && data.nameUr.size() <= 120 &&
+        isValidCategory(data.category) &&
+        (!('descriptionEn' in data) || data.descriptionEn == null || (data.descriptionEn is string && data.descriptionEn.size() <= 300)) &&
+        (!('descriptionUr' in data) || data.descriptionUr == null || (data.descriptionUr is string && data.descriptionUr.size() <= 300)) &&
+        data.fullPrice is int && data.fullPrice >= 0 && data.fullPrice <= 500000 &&
+        (!('halfPrice' in data) || data.halfPrice == null || (data.halfPrice is int && data.halfPrice >= 0 && data.halfPrice <= 500000)) &&
+        data.priceConfirmed is bool &&
+        data.featuredSpecial is bool &&
+        data.available is bool &&
+        data.imageKey is string && data.imageKey.size() >= 1 && data.imageKey.size() <= 80 &&
+        (!('customImagePath' in data) || data.customImagePath == null || (data.customImagePath is string && data.customImagePath.size() <= 500)) &&
+        data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 10000 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidOrder(data, userId) {
+      return data.userId == userId &&
+        data.orderNumber is string && data.orderNumber.size() >= 2 && data.orderNumber.size() <= 24 &&
+        data.tableNumber is string && data.tableNumber.size() >= 1 && data.tableNumber.size() <= 30 &&
+        (!('customerName' in data) || data.customerName == null || (data.customerName is string && data.customerName.size() <= 80)) &&
+        (!('notes' in data) || data.notes == null || (data.notes is string && data.notes.size() <= 300)) &&
+        isValidOrderStatus(data.status) &&
+        data.items is list && data.items.size() >= 1 && data.items.size() <= 50 && data.items[0] is map &&
+        data.itemCount is int && data.itemCount >= 1 && data.itemCount <= 500 &&
+        data.totalAmount is int && data.totalAmount >= 0 && data.totalAmount <= 5000000 &&
+        (!('assignedWaiterName' in data) || data.assignedWaiterName == null || (data.assignedWaiterName is string && data.assignedWaiterName.size() <= 80)) &&
+        data.source in ['MENU', 'QR_SCAN'] &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidWaiter(data, userId) {
+      return data.userId == userId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.staffCode is string && data.staffCode.size() >= 2 && data.staffCode.size() <= 24 &&
+        (!('phone' in data) || data.phone == null || (data.phone is string && data.phone.size() <= 30)) &&
+        isValidShift(data.shift) &&
+        data.active is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidFeedback(data, userId) {
+      return data.userId == userId &&
+        isValidId(data.orderId) &&
+        data.orderNumber is string && data.orderNumber.size() >= 2 && data.orderNumber.size() <= 24 &&
+        data.tableNumber is string && data.tableNumber.size() >= 1 && data.tableNumber.size() <= 30 &&
+        (!('customerName' in data) || data.customerName == null || (data.customerName is string && data.customerName.size() <= 80)) &&
+        data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+        (!('comment' in data) || data.comment == null || (data.comment is string && data.comment.size() <= 500)) &&
+        (!('itemsSummary' in data) || data.itemsSummary == null || (data.itemsSummary is string && data.itemsSummary.size() <= 300)) &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    // --- COLLECTIONS ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll(['userId', 'restaurantName', 'location', 'ownerName', 'phone', 'language', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'restaurantName', 'location', 'ownerName', 'phone', 'language', 'ownerPin', 'createdAt', 'updatedAt']) &&
+        isValidRestaurantProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidRestaurantProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly(['language', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['restaurantName', 'location', 'ownerName', 'phone', 'language', 'ownerPin', 'updatedAt'])
+        );
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // Menu items subcollection
+      match /menu_items/{itemId} {
+        allow get: if isValidId(userId) && isValidId(itemId) && isOwner(userId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(itemId) &&
+          incoming().keys().hasAll(['userId', 'nameEn', 'nameUr', 'category', 'fullPrice', 'priceConfirmed', 'featuredSpecial', 'available', 'imageKey', 'sortOrder', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'nameEn', 'nameUr', 'category', 'descriptionEn', 'descriptionUr', 'fullPrice', 'halfPrice', 'priceConfirmed', 'featuredSpecial', 'available', 'imageKey', 'customImagePath', 'sortOrder', 'createdAt', 'updatedAt']) &&
+          isValidMenuItem(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(itemId) &&
+          isValidMenuItem(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          (
+            isAdmin() ||
+            // Action: Toggle Today's Special
+            incoming().diff(existing()).affectedKeys().hasOnly(['featuredSpecial', 'updatedAt']) ||
+            // Action: Toggle Availability
+            incoming().diff(existing()).affectedKeys().hasOnly(['available', 'updatedAt']) ||
+            // Action: Owner Edit Dish Details / Prices / Photo
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'nameEn', 'nameUr', 'category', 'descriptionEn', 'descriptionUr',
+              'fullPrice', 'halfPrice', 'priceConfirmed', 'featuredSpecial',
+              'available', 'imageKey', 'customImagePath', 'sortOrder', 'updatedAt'
+            ])
+          );
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(itemId);
+      }
+
+      // Customer orders subcollection
+      match /orders/{orderId} {
+        allow get: if isValidId(userId) && isValidId(orderId) && isOwner(userId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(orderId) &&
+          incoming().keys().hasAll(['userId', 'orderNumber', 'tableNumber', 'status', 'items', 'itemCount', 'totalAmount', 'source', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'orderNumber', 'tableNumber', 'customerName', 'notes', 'status', 'items', 'itemCount', 'totalAmount', 'assignedWaiterName', 'source', 'createdAt', 'updatedAt']) &&
+          incoming().status == 'PENDING' &&
+          isValidOrder(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(orderId) &&
+          isValidOrder(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().orderNumber == existing().orderNumber &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().source == existing().source &&
+          (
+            // Admin override for terminal states
+            (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'assignedWaiterName', 'updatedAt'])) ||
+            // Terminal state lock: SERVED and CANCELLED cannot transition further by non-admin
+            (
+              existing().status != 'SERVED' &&
+              existing().status != 'CANCELLED' &&
+              (
+                // Action: Waiter / Kitchen status transition
+                (
+                  incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+                  (
+                    (existing().status == 'PENDING' && incoming().status in ['PREPARING', 'READY', 'SERVED', 'CANCELLED']) ||
+                    (existing().status == 'PREPARING' && incoming().status in ['READY', 'SERVED', 'CANCELLED']) ||
+                    (existing().status == 'READY' && incoming().status in ['SERVED'])
+                  )
+                ) ||
+                // Action: Assign waiter & update status
+                (
+                  incoming().diff(existing()).affectedKeys().hasOnly(['status', 'assignedWaiterName', 'updatedAt']) &&
+                  (
+                    (existing().status == 'PENDING' && incoming().status in ['PENDING', 'PREPARING', 'READY', 'SERVED', 'CANCELLED']) ||
+                    (existing().status == 'PREPARING' && incoming().status in ['PREPARING', 'READY', 'SERVED', 'CANCELLED']) ||
+                    (existing().status == 'READY' && incoming().status in ['READY', 'SERVED'])
+                  )
+                )
+              )
+            )
+          );
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(orderId);
+      }
+
+      // Waiter accounts subcollection
+      match /waiters/{waiterId} {
+        allow get: if isValidId(userId) && isValidId(waiterId) && isOwner(userId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(waiterId) &&
+          incoming().keys().hasAll(['userId', 'name', 'staffCode', 'shift', 'active', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'name', 'staffCode', 'phone', 'shift', 'active', 'createdAt', 'updatedAt']) &&
+          isValidWaiter(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(waiterId) &&
+          isValidWaiter(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          (
+            isAdmin() ||
+            // Action: Toggle active status
+            incoming().diff(existing()).affectedKeys().hasOnly(['active', 'updatedAt']) ||
+            // Action: Update waiter details
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'staffCode', 'phone', 'shift', 'active', 'updatedAt'])
+          );
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(waiterId);
+      }
+
+      // Customer meal feedback subcollection (one review per SERVED order)
+      match /feedback/{feedbackId} {
+        allow get: if isValidId(userId) && isValidId(feedbackId) && isOwner(userId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(feedbackId) &&
+          incoming().keys().hasAll(['userId', 'orderId', 'orderNumber', 'tableNumber', 'rating', 'createdAt']) &&
+          incoming().keys().hasOnly(['userId', 'orderId', 'orderNumber', 'tableNumber', 'customerName', 'rating', 'comment', 'itemsSummary', 'createdAt']) &&
+          isValidFeedback(incoming(), userId) &&
+          feedbackId == incoming().orderId &&
+          exists(/databases/$(database)/documents/users/$(userId)/orders/$(incoming().orderId)) &&
+          get(/databases/$(database)/documents/users/$(userId)/orders/$(incoming().orderId)).data.status == 'SERVED';
+
+        // Feedback is immutable once submitted (only owner can delete if needed)
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(feedbackId);
+      }
+    }
+  }
+}
