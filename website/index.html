@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shalimar Hotel &amp; Family Restaurant — Chakwal, Pakistan</title>
+  <meta name="description" content="Shalimar Hotel & Family Restaurant, Chakwal, Pakistan. Owner: Malik Nazir. Luxury Pakistani dining, Karahi, Handi, BBQ, Matka Biryani, live QR menu ordering, Waiter & Owner dashboards.">
+  <meta name="theme-color" content="#2a060b">
+  <link rel="icon" type="image/jpeg" href="assets/logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Live New-Order Alert Banner -->
+  <div id="live-alert-banner" class="live-alert-banner hidden" role="status" aria-live="polite">
+    <div class="live-alert-icon" aria-hidden="true">&#128276;</div>
+    <div class="live-alert-body">
+      <div id="live-alert-title" class="live-alert-title"></div>
+      <div id="live-alert-sub" class="live-alert-sub"></div>
+    </div>
+    <button id="live-alert-open" class="btn btn-gold btn-sm" type="button">Open</button>
+    <button id="live-alert-close" class="btn btn-outline btn-sm" type="button" aria-label="Dismiss alert">&times;</button>
+  </div>
+
+  <!-- Top Heritage Strip -->
+  <div class="top-strip">
+    <div class="container top-strip-inner">
+      <span id="top-tagline">Delicious Food &bull; Happy Family &bull; Great Taste &mdash; Chakwal, Pakistan</span>
+      <span class="owner-pill" id="top-owner-pill">&#128081; Owner: Malik Nazir</span>
+    </div>
+  </div>
+
+  <!-- Sticky Royal Header -->
+  <header class="site-header">
+    <div class="container">
+      <div class="header-inner">
+        <a href="#home" class="brand" data-view="home">
+          <img src="assets/logo.jpg" alt="Shalimar Hotel Logo" class="brand-logo" width="52" height="52">
+          <div>
+            <div class="brand-title" id="brand-title">Shalimar Hotel &amp; Family Restaurant</div>
+            <div class="brand-sub" id="brand-sub">Chakwal, Pakistan &bull; Malik Nazir</div>
+          </div>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary Navigation">
+          <button class="nav-btn active" data-view="home" id="nav-home" type="button">Home</button>
+          <button class="nav-btn" data-view="menu" id="nav-menu" type="button">Our Menu</button>
+          <button class="nav-btn" data-view="specials" id="nav-specials" type="button">Today's Special</button>
+          <button class="nav-btn" data-view="qr" id="nav-qr" type="button">QR Menu</button>
+          <button class="nav-btn" data-view="waiter" id="nav-waiter" type="button">Waiter</button>
+          <button class="nav-btn" data-view="owner" id="nav-owner" type="button">Owner</button>
+        </nav>
+
+        <div class="header-actions">
+          <button id="lang-toggle" class="lang-btn" type="button" aria-label="Switch language">اردو</button>
+          <button id="open-cart-btn" class="cart-btn" type="button" aria-label="Open order cart">
+            <span aria-hidden="true">&#128722;</span>
+            <span class="cart-label" id="cart-label-text">Order</span>
+            <span id="cart-count" class="cart-count">0</span>
+          </button>
+          <button id="mobile-menu-toggle" class="menu-toggle-btn" type="button" aria-expanded="false" aria-label="Toggle navigation menu">&#9776;</button>
+        </div>
+      </div>
+
+      <nav id="mobile-drawer-nav" class="mobile-drawer-nav" aria-label="Mobile Navigation">
+        <button class="nav-btn active" data-view="home" type="button">Home</button>
+        <button class="nav-btn" data-view="menu" type="button">Our Menu</button>
+        <button class="nav-btn" data-view="specials" type="button">Today's Special</button>
+        <button class="nav-btn" data-view="qr" type="button">QR Menu</button>
+        <button class="nav-btn" data-view="waiter" type="button">Waiter Dashboard</button>
+        <button class="nav-btn" data-view="owner" type="button">Owner Dashboard</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Active QR Table Context Bar -->
+  <div id="table-banner" class="table-banner hidden">
+    <div class="container table-banner-inner">
+      <div id="table-banner-text"></div>
+      <button id="clear-table-btn" class="btn btn-outline btn-sm" type="button">Change Table</button>
+    </div>
+  </div>
+
+  <!-- Main Dynamic Root -->
+  <main id="app-root"></main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+            <img src="assets/logo.jpg" alt="Shalimar Hotel Crest" class="brand-logo" width="46" height="46">
+            <div>
+              <div class="brand-title" style="font-size:1.05rem;" id="footer-name">Shalimar Hotel &amp; Family Restaurant</div>
+              <div class="brand-sub" id="footer-city">Chakwal, Pakistan</div>
+            </div>
+          </div>
+          <p style="font-size:0.84rem;color:var(--cream-muted);margin:0;" id="footer-owner">Owner: Malik Nazir &mdash; Traditional Pakistani hospitality crafted for families.</p>
+        </div>
+        <div>
+          <h4 style="margin:0 0 8px;color:var(--gold-bright);font-family:var(--font-display);" id="footer-contact-head">Contact Us</h4>
+          <p style="margin:4px 0;font-size:0.88rem;color:var(--cream-soft);">&#128222; +92 333 1234567</p>
+          <p style="margin:4px 0;font-size:0.88rem;color:var(--cream-soft);">&#128205; <span id="footer-addr">Chakwal, Punjab, Pakistan</span></p>
+          <p style="margin:4px 0;font-size:0.82rem;color:var(--cream-muted);" id="footer-hours">Open Daily: 12:00 PM &ndash; 12:00 AM</p>
+        </div>
+        <div>
+          <h4 style="margin:0 0 8px;color:var(--gold-bright);font-family:var(--font-display);" id="footer-links-head">Quick Portals</h4>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button class="btn btn-outline btn-sm" data-view="menu" type="button">Menu</button>
+            <button class="btn btn-outline btn-sm" data-view="qr" type="button">QR Menu</button>
+            <button class="btn btn-outline btn-sm" data-view="waiter" type="button">Waiter</button>
+            <button class="btn btn-outline btn-sm" data-view="owner" type="button">Owner</button>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span id="footer-thanks">Thank you for visiting Shalimar Hotel &amp; Family Restaurant</span>
+        <span id="sync-status-text">Live Sync Ready</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Cart Drawer -->
+  <div id="cart-backdrop" class="backdrop drawer-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title">
+    <div class="drawer" id="cart-drawer"></div>
+  </div>
+
+  <!-- Generic Modal Host (Dish Editor, Feedback, Waiter Add, Reference Menu Lightbox) -->
+  <div id="modal-backdrop" class="backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal" id="modal-body"></div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
